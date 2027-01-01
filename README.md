@@ -1,0 +1,2 @@
+# GServiceLock
+GServiceLock_khoa_app_androi
