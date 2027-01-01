@@ -11,7 +11,7 @@ import android.widget.*
 
 class LockOverlayView(
     ctx: Context,
-    private val purpose: Int, // 0: Mo khoa | 1: Dat PIN | 2: Dat Khoa hinh
+    private val purpose: Int,
     private val titleText: String,
     private val onSuccess: () -> Unit,
     private val onCancel: () -> Unit
@@ -30,10 +30,10 @@ class LockOverlayView(
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
-        setBackgroundColor(Color.parseColor("#F50B0E14"))
+        setBackgroundColor(Color.BLACK)
         isFocusable = true; isFocusableInTouchMode = true
         val pad = dp(24)
-        setPadding(pad, dp(42), pad, dp(28))
+        setPadding(pad, dp(52), pad, dp(42))
 
         val tvTitle = TextView(ctx).apply {
             text = titleText; textSize = 20f; setTextColor(Color.WHITE)
