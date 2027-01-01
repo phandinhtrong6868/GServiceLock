@@ -7,8 +7,8 @@ object LockPrefs {
     private const val PREF = "gservice_lock_prefs"
     private const val K_PIN = "pin_hash"
     private const val K_PAT = "pat_hash"
-    private const val K_MODE = "lock_mode"     // 0: PIN | 1: Pattern
-    private const val K_RELOCK = "relock_mode" // 0: Tat man hinh | 1: Thoat app khoa ngay
+    private const val K_MODE = "lock_mode"
+    private const val K_RELOCK = "relock_mode"
     private const val K_APPS = "locked_apps"
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -42,7 +42,7 @@ object LockPrefs {
     }
     fun setMode(ctx: Context, m: Int) { sp(ctx).edit().putInt(K_MODE, m).apply() }
 
-    fun getRelockMode(ctx: Context) = sp(ctx).getInt(K_RELOCK, 0)
+    fun getRelockMode(ctx: Context) = sp(ctx).getInt(K_RELOCK, 1)
     fun setRelockMode(ctx: Context, m: Int) { sp(ctx).edit().putInt(K_RELOCK, m).apply() }
 
     fun getLockedApps(ctx: Context): MutableSet<String> =
