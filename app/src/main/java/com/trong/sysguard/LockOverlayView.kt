@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.widget.*
@@ -51,6 +52,7 @@ class LockOverlayView(
 
         pinBox = buildPinPad(ctx)
         patView = PatternView(ctx).apply {
+            stealthFade = (purpose == 0)
             onComplete = { handlePattern(it) }
         }
 
@@ -102,7 +104,15 @@ class LockOverlayView(
                         setColor(Color.parseColor(if (k == "OK") "#0d2a21" else "#161d2b"))
                         setStroke(dp(1), Color.parseColor(if (k == "OK") "#00e699" else "#2a3449"))
                     }
-                    setOnClickListener { onPinKey(k) }
+                    setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onPinKey(k)
+                    }
+                    if (k == "⌫") {
+                        setOnLongClickListener {
+                            pinBuf = ""; updateDots(); true
+                        }
+                    }
                 }
                 rl.addView(b, LayoutParams(dp(70), dp(70)).apply { setMargins(dp(10), dp(7), dp(10), dp(7)) })
             }
@@ -124,14 +134,27 @@ class LockOverlayView(
             purpose == 1 -> "Nhập lại mã PIN để xác nhận"
             purpose == 2 && firstEntry.isEmpty() -> "Vẽ hình mở khóa mới (ít nhất 4 điểm)"
             purpose == 2 -> "Vẽ lại hình một lần nữa để xác nhận"
-            usePattern -> "Vẽ hình để mở khóa"
-            else -> "Nhập mã PIN rồi bấm OK"
+            usePattern -> "Vẽ hình mở khóa (ẩn nét)"
+            else -> "Nhập mã PIN (ẩn ký tự)"
         }
         updateDots()
     }
 
     private fun updateDots() {
-        tvDots.text = if (pinBuf.isEmpty()) "○ ○ ○ ○" else "● ".repeat(pinBuf.length).trim()
+        tvDots.animate().cancel()
+        if (purpose == 0) {
+            if (pinBuf.isEmpty()) {
+                tvDots.text = "●"
+                tvDots.alpha = 0f
+            } else {
+                tvDots.text = "●"
+                tvDots.alpha = 1f
+                tvDots.animate().alpha(0f).setDuration(240L).start()
+            }
+        } else {
+            tvDots.alpha = 1f
+            tvDots.text = if (pinBuf.isEmpty()) "○ ○ ○ ○" else "● ".repeat(pinBuf.length).trim()
+        }
     }
 
     private fun showErr(msg: String) {
@@ -146,7 +169,13 @@ class LockOverlayView(
             "OK" -> handlePinSubmit()
             else -> if (pinBuf.length < 6) {
                 pinBuf += k; updateDots()
-                if (purpose == 0 && pinBuf.length >= 4 && LockPrefs.checkPin(context, pinBuf)) onSuccess()
+                if (purpose == 0) {
+                    if (pinBuf.length >= 4 && LockPrefs.checkPin(context, pinBuf)) {
+                        onSuccess()
+                    } else if (pinBuf.length == 6) {
+                        showErr("Sai mã PIN, thử lại!")
+                    }
+                }
             }
         }
     }
